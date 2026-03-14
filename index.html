@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MedCore | MDCAT Day 26 · Full Part 2 Mock Test</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --med-navy: #0a2c48;
+            --med-teal: #1ecbe1;
+            --med-bg: #f5fafd;
+            --med-white: #ffffff;
+            --med-text: #15304c;
+            --correct-green: #2ecc71;
+            --wrong-red: #e74c3c;
+            --strength: #27ae60;
+            --weakness: #e74c3c;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--med-bg);
+            color: var(--med-text);
+            line-height: 1.6;
+        }
+
+        .container { max-width: 800px; margin: 0 auto; padding: 20px; }
+
+        header {
+            background: var(--med-white);
+            padding: 15px 0;
+            box-shadow: 0 4px 12px rgba(10, 44, 72, 0.08);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            border-bottom: 3px solid var(--med-teal);
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        .brand-logo {
+            font-family: 'Montserrat', sans-serif;
+            font-size: 28px;
+            font-weight: 800;
+            letter-spacing: -1px;
+            text-decoration: none;
+        }
+        .brand-med { color: var(--med-navy); }
+        .brand-core { color: var(--med-teal); }
+
+        #timer-display {
+            font-weight: 700;
+            color: var(--med-navy);
+            background: #eefcfe;
+            padding: 8px 15px;
+            border-radius: 50px;
+            border: 1px solid var(--med-teal);
+            font-family: monospace;
+            font-size: 1.1rem;
+        }
+
+        .screen { display: none; background: white; padding: 30px; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.05); margin-top: 20px; }
+        .active { display: block; animation: fadeIn 0.4s ease; }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        .entry-title { font-family: 'Montserrat', sans-serif; margin-bottom: 20px; color: var(--med-navy); text-align: center; }
+        
+        input[type="text"] {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e1e8ed;
+            border-radius: 12px;
+            font-size: 1rem;
+            margin-bottom: 20px;
+            outline: none;
+        }
+        input[type="text"]:focus { border-color: var(--med-teal); }
+
+        .btn {
+            background: var(--med-navy);
+            color: white;
+            padding: 15px 30px;
+            border: none;
+            border-radius: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.3s;
+            width: 100%;
+            font-size: 1.1rem;
+            margin-top: 10px;
+        }
+        .btn:hover { background: var(--med-teal); }
+
+        .mcq-card { margin-bottom: 40px; padding-bottom: 20px; border-bottom: 1px solid #f0f4f8; }
+        .question-text { font-weight: 600; margin-bottom: 15px; font-size: 1.05rem; }
+        
+        .option {
+            background: #f8fbff;
+            border: 2px solid #eef4f9;
+            padding: 12px 18px;
+            border-radius: 10px;
+            margin-bottom: 8px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .option:hover { border-color: var(--med-teal); background: #f0faff; }
+        .option.selected { border-color: var(--med-teal); background: #eefcfe; font-weight: 600; }
+
+        /* Review Section Styles */
+        .review-card { padding: 20px; border-radius: 12px; margin-bottom: 20px; border-left: 6px solid #ddd; }
+        .review-correct { border-left-color: var(--correct-green); background: #f1fdf6; }
+        .review-wrong { border-left-color: var(--wrong-red); background: #fff5f5; }
+
+        /* Restored Summary Styles */
+        .summary-card { background: white; border-radius: 16px; padding: 24px; margin-bottom: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); }
+        .summary-title { font-size: 1.2rem; font-weight: 700; color: var(--med-navy); margin-bottom: 15px; display: flex; align-items: center; gap: 8px; padding-bottom: 10px; border-bottom: 1px solid #eef4f9; }
+        .subject-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 20px; }
+        .subject-item { background: #f8fbff; padding: 15px; border-radius: 12px; display: flex; flex-direction: column; gap: 8px; }
+        .subject-header { display: flex; justify-content: space-between; align-items: center; font-weight: 600; }
+        .subject-name { color: var(--med-navy); font-size: 1rem; }
+        .subject-percentage { font-size: 1.1rem; font-weight: 700; }
+        .subject-stats { display: flex; justify-content: space-between; font-size: 0.85rem; color: #666; }
+        .subject-bar { width: 100%; height: 6px; background: #e9ecef; border-radius: 3px; overflow: hidden; margin-top: 5px; }
+        .subject-bar-fill { height: 100%; background: var(--med-teal); border-radius: 3px; }
+        .topic-row { display: flex; align-items: center; padding: 10px; margin: 5px 0; border-radius: 8px; background: #f8fbff; }
+        .topic-info { flex: 2; font-weight: 500; }
+        .subject-tag { flex: 1; font-size: 0.85rem; color: #666; }
+        .score-info { flex: 1; display: flex; align-items: center; gap: 10px; justify-content: flex-end; }
+        .percentage { font-weight: 600; min-width: 60px; text-align: right; }
+        .strength-text { color: var(--strength); }
+        .weakness-text { color: var(--weakness); }
+        .empty-message { padding: 20px; text-align: center; color: #666; font-style: italic; background: #f8fbff; border-radius: 8px; }
+
+        .result-circle { width: 200px; height: 200px; margin: 0 auto 20px; border: 8px solid var(--med-teal); border-radius: 50%; display: flex; flex-direction: column; justify-content: center; align-items: center; background: white; position: relative;}
+        .result-circle .percentage { font-size: 3.5rem; font-weight: 800; color: var(--med-navy); line-height: 1; margin-bottom: 5px; text-align: center; min-width: auto; }
+        .result-circle .label { font-size: 1rem; color: #666; text-transform: uppercase; letter-spacing: 1px; }
+
+        .view-toggle { display: flex; gap: 10px; margin: 20px 0; }
+        .toggle-btn { flex: 1; padding: 12px; border: none; border-radius: 10px; font-weight: 600; cursor: pointer; background: #f0f4f8; color: var(--med-navy); transition: 0.2s; }
+        .toggle-btn.active { background: var(--med-teal); color: white; }
+        .view-section { display: none; }
+        .view-section.active { display: block; }
+        
+        #secret-reset { position: fixed; bottom: 10px; right: 10px; width: 30px; height: 30px; opacity: 0.01; z-index: 9999; }
+        canvas#scoreCanvas { display: none; }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="header-content">
+        <div class="brand-logo">
+            <span class="brand-med">Med</span><span class="brand-core">Core</span>
+        </div>
+        <div id="timer-display">01:40:00</div>
+    </div>
+</header>
+
+<div id="secret-reset" ondblclick="secretReset()"></div>
+
+<div class="container">
+    <div class="screen active" id="entry-screen">
+        <h2 class="entry-title">MDCAT Full Part 2 Mock Test · Day 26</h2>
+        <div style="text-align: center; margin-bottom: 20px; color: #666;">
+            <p><i class="fas fa-clock"></i> Duration: 100 Minutes</p>
+            <p><i class="fas fa-list-ol"></i> Questions: 100 MCQs</p>
+            <p><i class="fas fa-book"></i> Syllabus: FSc Part 2 Complete</p>
+        </div>
+        <div style="max-width: 400px; margin: 0 auto;">
+            <input type="text" id="student-name-input" placeholder="Enter Your Full Name">
+            <button class="btn" onclick="startQuiz()">Start</button>
+        </div>
+    </div>
+
+    <div class="screen" id="quiz-screen">
+        <div id="questions-container"></div>
+        <button class="btn" onclick="submitQuiz()">Submit</button>
+    </div>
+
+    <div class="screen" id="score-screen">
+        <h2 class="entry-title">Your Performance Analysis</h2>
+        <div id="result-summary" style="text-align: center; margin-bottom: 20px;"></div>
+        
+        <div class="view-toggle">
+            <button class="toggle-btn active" onclick="showView('summary')" id="summary-btn">📊 Summary</button>
+            <button class="toggle-btn" onclick="showView('review')" id="review-btn">📝 Review</button>
+        </div>
+
+        <div id="summary-view" class="view-section active">
+            <div id="performance-summary"></div>
+        </div>
+
+        <div id="review-view" class="view-section">
+            <div id="review-container"></div>
+        </div>
+        
+        <button class="btn" style="margin-top: 20px;" onclick="generateScoreImage()"><i class="fas fa-image"></i> Download Result Card</button>
+    </div>
+
+    <div class="screen" id="attempted-screen">
+        <div style="text-align: center; padding: 40px 20px; background: white; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.05); margin-top: 20px;">
+            <i class="fas fa-check-circle" style="font-size: 4rem; color: var(--med-teal); margin-bottom: 20px;"></i>
+            <h2>Mock Test Already Attempted</h2>
+            
+        </div>
+    </div>
+</div>
+
+<canvas id="scoreCanvas" width="800" height="1000"></canvas>
+
+<script>
+    const mcqData = [
+        // BIOLOGY (1-40)
+        { q: "The protection of internal environment from harms of fluctuations in external environment is:", o: ["A) Osmoregulation", "B) Thermoregulation", "C) Homeostasis", "D) Excretion"], a: 2, subject: "Biology", topic: "Homeostasis" },
+        { q: "Net movement of water from dilute solution to concentrated solution through a membrane is:", o: ["A) Diffusion", "B) Osmosis", "C) Active Transport", "D) Facilitated Diffusion"], a: 1, subject: "Biology", topic: "Homeostasis" },
+        { q: "The removal of nitrogenous waste from the body is called:", o: ["A) Secretion", "B) Egestion", "C) Excretion", "D) Osmoregulation"], a: 2, subject: "Biology", topic: "Homeostasis" },
+        { q: "Hormone that increases water reabsorption in distal tubules and collecting ducts is:", o: ["A) Aldosterone", "B) ADH", "C) Oxytocin", "D) Cortisol"], a: 1, subject: "Biology", topic: "Homeostasis" },
+        { q: "The structural unit of compact bone is called:", o: ["A) Osteon", "B) Osteocyte", "C) Lacuna", "D) Canaliculi"], a: 0, subject: "Biology", topic: "Support & Movement" },
+        { q: "Which of the following is a cartilaginous joint?", o: ["A) Skull joints", "B) Shoulder joint", "C) Vertebrae joints", "D) Elbow joint"], a: 2, subject: "Biology", topic: "Support & Movement" },
+        { q: "The structural unit of muscle contraction is:", o: ["A) Sarcolemma", "B) Sarcoplasm", "C) Sarcomere", "D) Myofibril"], a: 2, subject: "Biology", topic: "Support & Movement" },
+        { q: "Thick filaments in a sarcomere are made of:", o: ["A) Actin", "B) Myosin", "C) Troponin", "D) Tropomyosin"], a: 1, subject: "Biology", topic: "Support & Movement" },
+        { q: "The part of the brain responsible for balance and equilibrium is:", o: ["A) Cerebrum", "B) Cerebellum", "C) Medulla", "D) Thalamus"], a: 1, subject: "Biology", topic: "Coordination & Control" },
+        { q: "The resting membrane potential of a neuron is:", o: ["A) -70 mV", "B) +70 mV", "C) -50 mV", "D) 0 mV"], a: 0, subject: "Biology", topic: "Coordination & Control" },
+        { q: "The gap between two neurons where a nerve impulse is transmitted is the:", o: ["A) Axon", "B) Dendrite", "C) Synapse", "D) Node"], a: 2, subject: "Biology", topic: "Coordination & Control" },
+        { q: "The 'master gland' of the endocrine system is:", o: ["A) Thyroid", "B) Adrenal", "C) Pituitary", "D) Pancreas"], a: 2, subject: "Biology", topic: "Coordination & Control" },
+        { q: "The hormone that lowers blood glucose levels is:", o: ["A) Glucagon", "B) Insulin", "C) Adrenaline", "D) Thyroxine"], a: 1, subject: "Biology", topic: "Coordination & Control" },
+        { q: "The process of release of ovum from the ovary is:", o: ["A) Menstruation", "B) Ovulation", "C) Implantation", "D) Fertilization"], a: 1, subject: "Biology", topic: "Reproduction" },
+        { q: "The hormone that triggers ovulation in females is:", o: ["A) FSH", "B) LH", "C) Estrogen", "D) Progesterone"], a: 1, subject: "Biology", topic: "Reproduction" },
+        { q: "In males, testosterone is produced by:", o: ["A) Sertoli cells", "B) Interstitial cells", "C) Germ cells", "D) Epididymis"], a: 1, subject: "Biology", topic: "Reproduction" },
+        { q: "Mendel's Law of Segregation states that alleles separate during:", o: ["A) Mitosis", "B) Meiosis", "C) Fertilization", "D) Growth"], a: 1, subject: "Biology", topic: "Genetics" },
+        { q: "The phenotypic ratio of a dihybrid cross in F2 generation is:", o: ["A) 3:1", "B) 1:2:1", "C) 9:3:3:1", "D) 1:1:1:1"], a: 2, subject: "Biology", topic: "Genetics" },
+        { q: "Which blood group is known as the universal donor?", o: ["A) A", "B) B", "C) AB", "D) O"], a: 3, subject: "Biology", topic: "Genetics" },
+        { q: "PCR technique is used for:", o: ["A) Protein synthesis", "B) DNA amplification", "C) Gene cloning", "D) Enzyme production"], a: 1, subject: "Biology", topic: "Biotechnology" },
+        { q: "Restriction endonucleases are also called:", o: ["A) Molecular glue", "B) Molecular scissors", "C) Molecular markers", "D) Plasmids"], a: 1, subject: "Biology", topic: "Biotechnology" },
+        { q: "The theory of Natural Selection was proposed by:", o: ["A) Lamarck", "B) Darwin", "C) Mendel", "D) Wallace"], a: 1, subject: "Biology", topic: "Evolution" },
+        { q: "The study of fossils is called:", o: ["A) Ecology", "B) Paleontology", "C) Genetics", "D) Anatomy"], a: 1, subject: "Biology", topic: "Evolution" },
+        { q: "Which of the following is a vestigial organ in humans?", o: ["A) Heart", "B) Appendix", "C) Liver", "D) Kidney"], a: 1, subject: "Biology", topic: "Evolution" },
+        { q: "Glycolysis occurs in the:", o: ["A) Mitochondria", "B) Cytoplasm", "C) Nucleus", "D) Ribosome"], a: 1, subject: "Biology", topic: "Bioenergetics" },
+        { q: "The end product of glycolysis is:", o: ["A) Glucose", "B) Citric acid", "C) Pyruvate", "D) Lactic acid"], a: 2, subject: "Biology", topic: "Bioenergetics" },
+        { q: "Most CO2 in blood is transported as:", o: ["A) Bicarbonate ions", "B) Carboxyhemoglobin", "C) Dissolved gas", "D) Carbonic acid"], a: 0, subject: "Biology", topic: "Respiration" },
+        { q: "The site of gaseous exchange in humans is:", o: ["A) Trachea", "B) Bronchi", "C) Alveoli", "D) Larynx"], a: 2, subject: "Biology", topic: "Respiration" },
+        { q: "Which hormone is responsible for secondary sexual characteristics in males?", o: ["A) Estrogen", "B) Progesterone", "C) Testosterone", "D) Thyroxine"], a: 2, subject: "Biology", topic: "Reproduction" },
+        { q: "A segment of DNA that codes for a specific protein is a:", o: ["A) Chromosome", "B) Gene", "C) Allele", "D) Genome"], a: 1, subject: "Biology", topic: "Genetics" },
+        { q: "Down's syndrome is caused by trisomy of chromosome number:", o: ["A) 13", "B) 18", "C) 21", "D) 23"], a: 2, subject: "Biology", topic: "Genetics" },
+        { q: "The blueprint of life is:", o: ["A) RNA", "B) DNA", "C) Protein", "D) Lipid"], a: 1, subject: "Biology", topic: "Genetics" },
+        { q: "Transgenic organisms contain:", o: ["A) Only their own DNA", "B) Foreign DNA", "C) No DNA", "D) Mutated DNA"], a: 1, subject: "Biology", topic: "Biotechnology" },
+        { q: "The nitrogenous waste excreted by birds is:", o: ["A) Ammonia", "B) Urea", "C) Uric acid", "D) Creatinine"], a: 2, subject: "Biology", topic: "Homeostasis" },
+        { q: "Ligaments connect:", o: ["A) Muscle to bone", "B) Bone to bone", "C) Nerve to muscle", "D) Skin to muscle"], a: 1, subject: "Biology", topic: "Support & Movement" },
+        { q: "The neurotransmitter at the neuromuscular junction is:", o: ["A) Dopamine", "B) Serotonin", "C) Acetylcholine", "D) Adrenaline"], a: 2, subject: "Biology", topic: "Coordination & Control" },
+        { q: "The yellow body formed after ovulation is:", o: ["A) Corpus callosum", "B) Corpus luteum", "C) Corpus albicans", "D) Graafian follicle"], a: 1, subject: "Biology", topic: "Reproduction" },
+        { q: "The total collection of genes in a population is the:", o: ["A) Gene pool", "B) Genotype", "C) Genome", "D) Genetic drift"], a: 0, subject: "Biology", topic: "Evolution" },
+        { q: "The basic unit of nervous system is:", o: ["A) Nephron", "B) Neuron", "C) Axon", "D) Dendrite"], a: 1, subject: "Biology", topic: "Coordination & Control" },
+        { q: "Which enzyme is used to join DNA fragments?", o: ["A) Polymerase", "B) Ligase", "C) Helicase", "D) Protease"], a: 1, subject: "Biology", topic: "Biotechnology" },
+
+        // CHEMISTRY (41-75)
+        { q: "Which element belongs to s-block?", o: ["A) Iron", "B) Sodium", "C) Carbon", "D) Chlorine"], a: 1, subject: "Chemistry", topic: "s & p Block" },
+        { q: "The most electronegative element in periodic table is:", o: ["A) Oxygen", "B) Fluorine", "C) Nitrogen", "D) Chlorine"], a: 1, subject: "Chemistry", topic: "s & p Block" },
+        { q: "The oxidation state of Manganese in KMnO4 is:", o: ["A) +2", "B) +4", "C) +6", "D) +7"], a: 3, subject: "Chemistry", topic: "Transition Elements" },
+        { q: "Color of Transition Metal complexes is due to:", o: ["A) s-s transition", "B) p-p transition", "C) d-d transition", "D) f-f transition"], a: 2, subject: "Chemistry", topic: "Transition Elements" },
+        { q: "Hybridization of carbon in methane (CH4) is:", o: ["A) sp", "B) sp2", "C) sp3", "D) dsp2"], a: 2, subject: "Chemistry", topic: "Organic Principles" },
+        { q: "Functional group -OH belongs to which class?", o: ["A) Ethers", "B) Alcohols", "C) Ketones", "D) Esters"], a: 1, subject: "Chemistry", topic: "Organic Principles" },
+        { q: "Alkanes primarily undergo which type of reaction?", o: ["A) Addition", "B) Substitution", "C) Elimination", "D) Oxidation"], a: 1, subject: "Chemistry", topic: "Hydrocarbons" },
+        { q: "Which of following is an aromatic hydrocarbon?", o: ["A) Methane", "B) Ethene", "C) Benzene", "D) Ethyne"], a: 2, subject: "Chemistry", topic: "Hydrocarbons" },
+        { q: "Which of following follows SN2 mechanism?", o: ["A) Primary alkyl halides", "B) Tertiary alkyl halides", "C) Secondary alkyl halides", "D) Both A and B"], a: 0, subject: "Chemistry", topic: "Alkyl Halides" },
+        { q: "Ethanol can be converted to ethene by:", o: ["A) Oxidation", "B) Reduction", "C) Dehydration", "D) Hydrogenation"], a: 2, subject: "Chemistry", topic: "Alcohols" },
+        { q: "Test used to distinguish aldehydes and ketones?", o: ["A) Lucas test", "B) Tollen's test", "C) Biuret test", "D) Ninhydrin test"], a: 1, subject: "Chemistry", topic: "Aldehydes & Ketones" },
+        { q: "Carboxylic acids react with alcohols to form:", o: ["A) Aldehydes", "B) Ketones", "C) Esters", "D) Ethers"], a: 2, subject: "Chemistry", topic: "Carboxylic Acids" },
+        { q: "Polymer used in non-stick pans is:", o: ["A) PVC", "B) Polystyrene", "C) Teflon", "D) Nylon"], a: 2, subject: "Chemistry", topic: "Macromolecules" },
+        { q: "Amino acids are building blocks of:", o: ["A) Carbohydrates", "B) Lipids", "C) Proteins", "D) Nucleic acids"], a: 2, subject: "Chemistry", topic: "Macromolecules" },
+        { q: "Which fertilizer provides nitrogen to plants?", o: ["A) Urea", "B) Superphosphate", "C) Gypsum", "D) Potash"], a: 0, subject: "Chemistry", topic: "Industrial" },
+        { q: "Main raw material for cement is:", o: ["A) Limestone", "B) Gypsum", "C) Sand", "D) Clay"], a: 0, subject: "Chemistry", topic: "Industrial" },
+        { q: "The pH of acid rain is less than:", o: ["A) 7.0", "B) 6.5", "C) 5.6", "D) 4.0"], a: 2, subject: "Chemistry", topic: "Environmental" },
+        { q: "Ozone depletion primarily caused by:", o: ["A) CO2", "B) CH4", "C) CFCs", "D) SO2"], a: 2, subject: "Chemistry", topic: "Environmental" },
+        { q: "Transition element used as catalyst in Haber's process?", o: ["A) Iron", "B) Copper", "C) Nickel", "D) Platinum"], a: 0, subject: "Chemistry", topic: "Transition Elements" },
+        { q: "Simplest amino acid is:", o: ["A) Alanine", "B) Glycine", "C) Valine", "D) Serine"], a: 1, subject: "Chemistry", topic: "Macromolecules" },
+        { q: "Lucas reagent is mixture of:", o: ["A) HCl/ZnCl2", "B) H2SO4/Fe", "C) HNO3/H2SO4", "D) NaOH/CaO"], a: 0, subject: "Chemistry", topic: "Alcohols" },
+        { q: "Phenol also known as:", o: ["A) Carbolic acid", "B) Carbonic acid", "C) Acetic acid", "D) Benzoic acid"], a: 0, subject: "Chemistry", topic: "Alcohols" },
+        { q: "Ethyne on polymerization forms:", o: ["A) Benzene", "B) Polyethylene", "C) Neoprene", "D) PVC"], a: 0, subject: "Chemistry", topic: "Hydrocarbons" },
+        { q: "Most stable carbocation is:", o: ["A) Primary", "B) Secondary", "C) Tertiary", "D) Methyl"], a: 2, subject: "Chemistry", topic: "Alkyl Halides" },
+        { q: "Common name of Trichloromethane is:", o: ["A) Chloroform", "B) Iodoform", "C) Freon", "D) Halothane"], a: 0, subject: "Chemistry", topic: "Alkyl Halides" },
+        { q: "Which of following is a reducing sugar?", o: ["A) Sucrose", "B) Glucose", "C) Starch", "D) Cellulose"], a: 1, subject: "Chemistry", topic: "Macromolecules" },
+        { q: "Natural rubber is polymer of:", o: ["A) Ethylene", "B) Styrene", "C) Isoprene", "D) Butadiene"], a: 2, subject: "Chemistry", topic: "Macromolecules" },
+        { q: "Formalin is 40% solution of:", o: ["A) Methanol", "B) Formaldehyde", "C) Formic acid", "D) Ethanol"], a: 1, subject: "Chemistry", topic: "Aldehydes" },
+        { q: "Which group is ortho-para directing?", o: ["A) -NO2", "B) -CHO", "C) -OH", "D) -COOH"], a: 2, subject: "Chemistry", topic: "Hydrocarbons" },
+        { q: "Element used in vulcanization of rubber?", o: ["A) Carbon", "B) Sulfur", "C) Phosphorus", "D) Nitrogen"], a: 1, subject: "Chemistry", topic: "Macromolecules" },
+        { q: "Enzyme that converts starch to maltose is:", o: ["A) Zymase", "B) Diastase", "C) Maltase", "D) Urease"], a: 1, subject: "Chemistry", topic: "Macromolecules" },
+        { q: "Which of following is a neutral amino acid?", o: ["A) Lysine", "B) Glycine", "C) Aspartic acid", "D) Arginine"], a: 1, subject: "Chemistry", topic: "Macromolecules" },
+        { q: "Coordination number of Pt in [PtCl6]2- is:", o: ["A) 2", "B) 4", "C) 6", "D) 8"], a: 2, subject: "Chemistry", topic: "Transition Elements" },
+        { q: "Gas used for artificial ripening of fruits?", o: ["A) Methane", "B) Ethane", "C) Ethene", "D) Propane"], a: 2, subject: "Chemistry", topic: "Hydrocarbons" },
+        { q: "Acid present in vinegar is:", o: ["A) Methanoic acid", "B) Ethanoic acid", "C) Propanoic acid", "D) Butanoic acid"], a: 1, subject: "Chemistry", topic: "Carboxylic Acids" },
+
+        // PHYSICS (76-90)
+        { q: "Force between two charges is inversely proportional to square of distance. This is:", o: ["A) Ohm's Law", "B) Coulomb's Law", "C) Ampere's Law", "D) Faraday's Law"], a: 1, subject: "Physics", topic: "Electrostatics" },
+        { q: "Unit of electric flux is:", o: ["A) Weber", "B) Tesla", "C) N m2/C", "D) Farad"], a: 2, subject: "Physics", topic: "Electrostatics" },
+        { q: "Capacitance of capacitor depends on:", o: ["A) Charge", "B) Voltage", "C) Geometry of plates", "D) Resistance"], a: 2, subject: "Physics", topic: "Electrostatics" },
+        { q: "Resistance of conductor depends on:", o: ["A) Length", "B) Area", "C) Nature of material", "D) All of these"], a: 3, subject: "Physics", topic: "Electricity" },
+        { q: "Unit of resistivity is:", o: ["A) Ohm", "B) Ohm-meter", "C) Ohm/meter", "D) Mho"], a: 1, subject: "Physics", topic: "Electricity" },
+        { q: "Device that converts electrical energy to mechanical energy is:", o: ["A) Generator", "B) Motor", "C) Transformer", "D) Rectifier"], a: 1, subject: "Physics", topic: "Electromagnetism" },
+        { q: "Working of transformer based on:", o: ["A) Self induction", "B) Mutual induction", "C) Resonance", "D) Eddy currents"], a: 1, subject: "Physics", topic: "Induction" },
+        { q: "The root mean square (rms) value of AC equal to:", o: ["A) 0.707 x Peak", "B) 0.637 x Peak", "C) 1.414 x Peak", "D) Peak"], a: 0, subject: "Physics", topic: "Alternating Current" },
+        { q: "Property of solids to regain shape after removing deforming force is:", o: ["A) Plasticity", "B) Elasticity", "C) Ductility", "D) Brittleness"], a: 1, subject: "Physics", topic: "Solids" },
+        { q: "Device that converts AC to DC is called a:", o: ["A) Transformer", "B) Rectifier", "C) Amplifier", "D) Generator"], a: 1, subject: "Physics", topic: "Electronics" },
+        { q: "Photoelectric effect proves the:", o: ["A) Wave nature of light", "B) Particle nature of light", "C) Dual nature", "D) None"], a: 1, subject: "Physics", topic: "Modern Physics" },
+        { q: "X-rays are electromagnetic waves of very:", o: ["A) High wavelength", "B) High frequency", "C) Low energy", "D) Low frequency"], a: 1, subject: "Physics", topic: "Atomic Spectra" },
+        { q: "Nucleus of atom consists of:", o: ["A) Protons/Electrons", "B) Protons/Neutrons", "C) Neutrons/Electrons", "D) Only Protons"], a: 1, subject: "Physics", topic: "Nuclear Physics" },
+        { q: "Energy equivalent of mass defect is called:", o: ["A) Binding energy", "B) Ionization energy", "C) Potential energy", "D) Kinetic energy"], a: 0, subject: "Physics", topic: "Nuclear Physics" },
+        { q: "Half-life of Radon-222 is 3.8 days. After 7.6 days, fraction remains:", o: ["A) 1/2", "B) 1/4", "C) 1/8", "D) 1/16"], a: 1, subject: "Physics", topic: "Nuclear Physics" },
+
+        // ENGLISH & LOGIC (91-100)
+        { q: "Identify correct sentence:", o: ["A) He is more taller than me.", "B) He is taller than me.", "C) He is more tall than I.", "D) He is taller than I."], a: 3, subject: "English", topic: "Grammar" },
+        { q: "Synonym of 'Abundant' is:", o: ["A) Rare", "B) Plentiful", "C) Scarce", "D) Cheap"], a: 1, subject: "English", topic: "Vocab" },
+        { q: "Antonym of 'Artificial' is:", o: ["A) Natural", "B) Fake", "C) Modern", "D) Cheap"], a: 0, subject: "English", topic: "Vocab" },
+        { q: "Select correctly spelled word:", o: ["A) Occurence", "B) Occurrence", "C) Ocurrence", "D) Ocurence"], a: 1, subject: "English", topic: "Spelling" },
+        { q: "He is senior ___ me in age.", o: ["A) than", "B) to", "C) from", "D) with"], a: 1, subject: "English", topic: "Grammar" },
+        { q: "Next number in series: 2, 4, 8, 16, ?", o: ["A) 20", "B) 24", "C) 30", "D) 32"], a: 3, subject: "Logic", topic: "Series" },
+        { q: "If 'BOOK' is 43, then 'PEN' is:", o: ["A) 30", "B) 35", "C) 40", "D) 45"], a: 1, subject: "Logic", topic: "Coding" },
+        { q: "Doctor is to Patient as Teacher is to:", o: ["A) School", "B) Student", "C) Book", "D) Pen"], a: 1, subject: "Logic", topic: "Analogy" },
+        { q: "Find odd one out:", o: ["A) Apple", "B) Orange", "C) Potato", "D) Mango"], a: 2, subject: "Logic", topic: "Classification" },
+        { q: "Next in series? Jan, March, May, July, ?", o: ["A) August", "B) September", "C) October", "D) November"], a: 1, subject: "Logic", topic: "Series" }
+    ];
+
+    let currentName = "";
+    let userAnswers = new Array(mcqData.length).fill(null);
+    let timeLeft = 6000; // 100 minutes
+    let timerId = null;
+
+    function startQuiz() {
+        const name = document.getElementById('student-name-input').value.trim();
+        if (!name) { alert("Please enter your name."); return; }
+        if (localStorage.getItem('mdcatDay26Attempted') === 'true') {
+            showScreen('attempted-screen');
+            return;
+        }
+        currentName = name;
+        localStorage.setItem('mdcatDay26Attempted', 'true');
+        showScreen('quiz-screen');
+        renderQuestions();
+        startTimer();
+    }
+
+    function renderQuestions() {
+        const container = document.getElementById('questions-container');
+        container.innerHTML = mcqData.map((d, i) => `
+            <div class="mcq-card">
+                <p class="question-text">${i + 1}. ${d.q}</p>
+                <div class="options">
+                    ${d.o.map((opt, optIdx) => `
+                        <div class="option" onclick="selectOption(${i}, ${optIdx}, this)">${opt}</div>
+                    `).join('')}
+                </div>
+            </div>
+        `).join('');
+    }
+
+    function selectOption(qIdx, optIdx, el) {
+        userAnswers[qIdx] = optIdx;
+        Array.from(el.parentElement.children).forEach(s => s.classList.remove('selected'));
+        el.classList.add('selected');
+    }
+
+    function startTimer() {
+        timerId = setInterval(() => {
+            timeLeft--;
+            const hrs = Math.floor(timeLeft / 3600);
+            const mins = Math.floor((timeLeft % 3600) / 60);
+            const secs = timeLeft % 60;
+            document.getElementById('timer-display').innerText = 
+                `${String(hrs).padStart(2, '0')}:${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+            if (timeLeft <= 0) submitQuiz();
+        }, 1000);
+    }
+
+    function analyzePerformance() {
+        const topics = {};
+        const subjects = {
+            "Biology": { total: 0, correct: 0 },
+            "Chemistry": { total: 0, correct: 0 },
+            "Physics": { total: 0, correct: 0 },
+            "English": { total: 0, correct: 0 },
+            "Logic": { total: 0, correct: 0 }
+        };
+        
+        mcqData.forEach((q, i) => {
+            const key = `${q.subject}|${q.topic}`;
+            if (!topics[key]) topics[key] = { subject: q.subject, topic: q.topic, total: 0, correct: 0 };
+            topics[key].total++;
+            if (userAnswers[i] === q.a) topics[key].correct++;
+            if (subjects[q.subject]) {
+                subjects[q.subject].total++;
+                if (userAnswers[i] === q.a) subjects[q.subject].correct++;
+            }
+        });
+
+        const strengths = [];
+        const weaknesses = [];
+        Object.values(topics).forEach(t => {
+            t.percentage = (t.correct / t.total) * 100;
+            if (t.percentage >= 70) strengths.push(t);
+            else if (t.percentage <= 50) weaknesses.push(t);
+        });
+        return { strengths, weaknesses, subjects };
+    }
+
+    function renderSummary() {
+        const { strengths, weaknesses, subjects } = analyzePerformance();
+        let html = '';
+
+        // Subject Summary Card
+        html += `
+            <div class="summary-card">
+                <div class="summary-title"><i class="fas fa-book-open" style="color: var(--med-teal);"></i> Subject Summary</div>
+                <div class="subject-grid">
+        `;
+
+        const subjectIcons = { 
+            "Biology": "fa-dna", 
+            "Chemistry": "fa-flask", 
+            "Physics": "fa-atom", 
+            "English": "fa-language", 
+            "Logic": "fa-brain" 
+        };
+
+        Object.entries(subjects).forEach(([name, data]) => {
+            if (data.total > 0) {
+                const percentage = (data.correct / data.total * 100).toFixed(1);
+                html += `
+                    <div class="subject-item">
+                        <div class="subject-header">
+                            <span class="subject-name"><i class="fas ${subjectIcons[name]}" style="margin-right: 6px;"></i>${name}</span>
+                            <span class="subject-percentage" style="color: ${percentage >= 70 ? 'var(--strength)' : (percentage <= 50 ? 'var(--weakness)' : 'var(--med-teal)')}">${percentage}%</span>
+                        </div>
+                        <div class="subject-stats">
+                            <span>${data.correct}/${data.total} correct</span>
+                            <span>${data.total - data.correct} incorrect</span>
+                        </div>
+                        <div class="subject-bar"><div class="subject-bar-fill" style="width: ${percentage}%"></div></div>
+                    </div>`;
+            }
+        });
+
+        html += `</div></div>`;
+
+        // Strengths Card
+        html += `
+            <div class="summary-card">
+                <div class="summary-title"><i class="fas fa-star" style="color: var(--strength);"></i> Strengths</div>
+        `;
+        if (strengths.length > 0) {
+            strengths.forEach(s => {
+                html += `
+                    <div class="topic-row">
+                        <span class="topic-info">${s.topic}</span>
+                        <span class="subject-tag">${s.subject}</span>
+                        <div class="score-info"><span class="percentage strength-text">${s.percentage.toFixed(1)}%</span></div>
+                    </div>`;
+            });
+        } else { html += `<div class="empty-message">You currently have no significant strength areas. Keep practicing!</div>`; }
+        html += `</div>`;
+
+        // Weaknesses Card
+        html += `
+            <div class="summary-card">
+                <div class="summary-title"><i class="fas fa-exclamation-triangle" style="color: var(--weakness);"></i> Weaknesses</div>
+        `;
+        if (weaknesses.length > 0) {
+            weaknesses.forEach(w => {
+                html += `
+                    <div class="topic-row">
+                        <span class="topic-info">${w.topic}</span>
+                        <span class="subject-tag">${w.subject}</span>
+                        <div class="score-info"><span class="percentage weakness-text">${w.percentage.toFixed(1)}%</span></div>
+                    </div>`;
+            });
+        } else { html += `<div class="empty-message">No major weaknesses detected! Great job!</div>`; }
+        html += `</div>`;
+
+        document.getElementById('performance-summary').innerHTML = html;
+    }
+
+    function submitQuiz() {
+        clearInterval(timerId);
+        showScreen('score-screen');
+        const score = userAnswers.filter((ans, i) => ans === mcqData[i].a).length;
+        const pct = (score / mcqData.length * 100).toFixed(1);
+        document.getElementById('result-summary').innerHTML = `
+            <div class="result-circle"><div class="percentage">${pct}%</div><div class="label">Score</div></div>
+            <h3 style="color: var(--med-navy); margin: 10px 0 5px;">${currentName}</h3>
+            <p style="color: #666; margin-bottom: 20px;">${score} / 100 Correct</p>`;
+        renderSummary();
+    }
+
+    function showScreen(id) {
+        document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+        document.getElementById(id).classList.add('active');
+    }
+
+    function showView(view) {
+        document.getElementById('summary-view').classList.toggle('active', view === 'summary');
+        document.getElementById('review-view').classList.toggle('active', view === 'review');
+        document.getElementById('summary-btn').classList.toggle('active', view === 'summary');
+        document.getElementById('review-btn').classList.toggle('active', view === 'review');
+        if (view === 'review') showReview();
+    }
+
+    function showReview() {
+        const container = document.getElementById('review-container');
+        container.innerHTML = mcqData.map((d, i) => `
+            <div class="review-card ${userAnswers[i] === d.a ? 'review-correct' : 'review-wrong'}">
+                <p class="question-text">${i+1}. ${d.q}</p>
+                <p><b>Your Answer:</b> ${userAnswers[i] !== null ? d.o[userAnswers[i]] : 'Skipped'}</p>
+                <p style="color: var(--correct-green);"><b>Correct:</b> ${d.o[d.a]}</p>
+                <p><b>${d.subject} · ${d.topic}</b></p>
+            </div>`).join('');
+    }
+
+    function secretReset() {
+        localStorage.removeItem('mdcatDay26Attempted');
+        location.reload();
+    }
+
+    function generateScoreImage() {
+        const canvas = document.getElementById('scoreCanvas');
+        const ctx = canvas.getContext('2d');
+        const score = userAnswers.filter((ans, i) => ans === mcqData[i].a).length;
+        const pct = ((score / mcqData.length) * 100).toFixed(1);
+
+        ctx.fillStyle = "#f5fafd"; ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.textAlign = "center";
+        
+        ctx.font = "bold 70px Montserrat";
+        const medWidth = ctx.measureText("Med").width;
+        const coreWidth = ctx.measureText("Core").width;
+        const startX = 400 - (medWidth + coreWidth) / 2;
+        
+        ctx.fillStyle = "#0a2c48"; ctx.fillText("Med", startX, 120);
+        ctx.fillStyle = "#1ecbe1"; ctx.fillText("Core", startX + medWidth, 120);
+
+        ctx.fillStyle = "#0a2c48";
+        ctx.font = "28px Inter";
+        ctx.fillText("MDCAT 30-Day Crash Course Session Day 26", 400, 190);
+
+        ctx.beginPath(); ctx.arc(400, 420, 160, 0, Math.PI * 2);
+        ctx.fillStyle = "white"; ctx.fill();
+        ctx.strokeStyle = "#1ecbe1"; ctx.lineWidth = 15; ctx.stroke();
+
+        ctx.fillStyle = "#0a2c48"; ctx.font = "bold 90px Montserrat"; ctx.fillText(`${pct}%`, 400, 460);
+        ctx.font = "bold 36px Inter"; ctx.fillText(currentName, 400, 620);
+        ctx.font = "28px Inter"; ctx.fillText(`Total Score: ${score} / 100`, 400, 690);
+
+        const link = document.createElement('a');
+        link.download = `MedCore_${currentName.replace(/\s+/g, '_')}_Day26.png`;
+        link.href = canvas.toDataURL("image/png");
+        link.click();
+    }
+</script>
+</body>
+</html>
